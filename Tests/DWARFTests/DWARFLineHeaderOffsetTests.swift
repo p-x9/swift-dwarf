@@ -1,7 +1,7 @@
 import XCTest
-@_spi(Support) @testable import MachOKit
-@testable import DWARF
+@_spi(Support) import MachOKit
 import DWARFC
+import DWARFMachO
 
 final class DWARFLineHeaderOffsetTests: XCTestCase {
     func testMachOSliceHeaderUsesImageRelativeOffsets() throws {
@@ -54,16 +54,36 @@ final class DWARFLineHeaderOffsetTests: XCTestCase {
         try data.write(to: url)
         defer { try? FileManager.default.removeItem(at: url) }
 
-        let machO = try MachOFile(
-            url: url,
-            headerStartOffset: headerStartOffset
-        )
-        let header = try XCTUnwrap(
-            DWARFLineHeader._load(at: imageOffset, in: machO)
-        )
+        let images = [
+            try MachOFile(url: url, headerStartOffset: headerStartOffset),
+            try MachOFile(data: data, headerStartOffset: headerStartOffset),
+        ]
+        for machO in images {
+            let header = try XCTUnwrap(
+                DWARFLineHeader.load(at: imageOffset, in: machO)
+            )
 
-        XCTAssertEqual(header.offset, imageOffset)
-        XCTAssertEqual(header.layoutSize, expectedLayoutSize)
+            XCTAssertEqual(header.offset, imageOffset)
+            XCTAssertEqual(header.layoutSize, expectedLayoutSize)
+        }
+    }
+
+    func testDataBackedMachOReadsDebugInfo() throws {
+        try UnitTypeBinaryFixture.withDWARF5Addresses { file, unit, _, _ in
+            let url = try XCTUnwrap(file.url)
+            let data = try Data(contentsOf: url)
+            let expectedBase = try XCTUnwrap(unit.addressesBase(in: file))
+
+            for headerStartOffset in [0, 0x1000] {
+                var buffer = Data(count: headerStartOffset)
+                buffer.append(data)
+                let image = try MachOFile(data: buffer, headerStartOffset: headerStartOffset)
+                let dataUnit = try XCTUnwrap(image.dwarf.compilationUnits.first)
+
+                XCTAssertEqual(dataUnit.offset, unit.offset)
+                XCTAssertEqual(dataUnit.addressesBase(in: image), expectedBase)
+            }
+        }
     }
 }
 

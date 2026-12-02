@@ -9,7 +9,7 @@
 package import FileIO
 
 package protocol _DWARFBinary {
-    associatedtype File: MemoryMappedFileIOProtocol
+    associatedtype File: MemoryMappedFileIOProtocol & _SingleMemoryMappedFileIOProtocol
     associatedtype DWARF: DWARFRepresentable
 
     var fileHandle: File { get }

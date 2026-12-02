@@ -25,12 +25,12 @@ let package = Package(
         ),
     ],
     dependencies: [
-        .package(url: "https://github.com/p-x9/swift-fileio.git", from: "0.12.0"),
+        .package(url: "https://github.com/p-x9/swift-fileio.git", from: "0.16.1"),
         .package(
             url: "https://github.com/p-x9/swift-fileio-extra.git",
-            from: "0.2.2"
+            from: "0.4.0"
         ),
-        .package(url: "https://github.com/p-x9/MachOKit.git", from: "0.47.0"),
+        .package(url: "https://github.com/p-x9/MachOKit.git", from: "0.56.2"),
         .package(url: "https://github.com/p-x9/ELFKit.git", from: "0.6.0"),
     ],
     targets: [
