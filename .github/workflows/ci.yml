@@ -35,7 +35,7 @@ jobs:
 
   linux-build:
     name: Linux Test
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - name: Install Swift
         uses: swift-actions/setup-swift@v2
